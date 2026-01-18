@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared Resource Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body { background-color: #020617; color: #f8fafc; font-family: 'Inter', sans-serif; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-card { animation: fadeInUp 0.4s ease backwards; }
+        .card-bg { background-color: #0f172a; border: 1px solid #1e293b; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-bg:hover { border-color: #3b82f6; transform: translateY(-4px); box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.2); }
+        #modal { background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-20 border-r border-slate-800 flex flex-col items-center py-8 gap-8 bg-slate-950">
+        <div class="text-blue-500 text-3xl"><i class="fas fa-link"></i></div>
+        <button onclick="exportData()" class="text-slate-500 hover:text-green-400 transition" title="Export for Sharing">
+            <i class="fas fa-file-export text-xl"></i>
+        </button>
+    </aside>
+
+    <main class="flex-1 flex flex-col">
+        <header class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
+            <div>
+                <h1 class="text-xl font-bold uppercase tracking-widest text-blue-400">Public Directory</h1>
+                <p class="text-xs text-slate-500 font-medium">Add links, then export to save permanently.</p>
+            </div>
+            <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition">
+                <i class="fas fa-plus mr-2"></i> Add Resource
+            </button>
+        </header>
+
+        <div id="resourceGrid" class="p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 overflow-y-auto">
+            </div>
+    </main>
+
+    <div id="modal" class="fixed inset-0 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-md p-8 rounded-3xl shadow-2xl">
+            <h2 class="text-xl font-bold mb-6">New Resource</h2>
+            <div class="space-y-4">
+                <div class="flex gap-2">
+                    <input type="text" id="urlInput" placeholder="URL (https://...)" class="flex-1 bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm outline-none focus:border-blue-500">
+                    <button onclick="fetchMetadata()" id="magicBtn" class="bg-blue-500/10 hover:bg-blue-500/20 px-4 rounded-xl text-blue-400"><i class="fas fa-wand-magic-sparkles"></i></button>
+                </div>
+                <input type="text" id="nameInput" placeholder="Name" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm outline-none">
+                <textarea id="descInput" placeholder="Description" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm outline-none"></textarea>
+                <button onclick="addNewLink()" class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-xl font-bold">Add to List</button>
+                <button onclick="closeModal()" class="w-full text-slate-500 text-sm">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const grid = document.getElementById('resourceGrid');
+
+        // --- STEP 1: YOUR DATA GOES HERE ---
+        // When you export, paste the new array here to make it permanent for friends!
+        let resources = [
+    {
+        "name": "Computer Science for Students | Learn, Explore, and Create with Code.org",
+        "url": "https://studio.code.org/courses",
+        "desc": "Start coding today. Our courses and activities are free! It’s easier—and more fun—than you think."
+    },
+    {
+        "name": "Sign in - Google Accounts",
+        "url": "https://notebooklm.google.com/",
+        "desc": "Not your computer? Use Guest mode to sign in privately. Learn more about using Guest mode"
+    },
+    {
+        "name": "The AI workspace that works for you. | Notion",
+        "url": "https://www.notion.so/",
+        "desc": "Build custom agents, search across all your apps, and automate busywork. The AI workspace where teams get more done, faster."
+    },
+    {
+        "name": "Practice C++",
+        "url": "https://www.codechef.com/practice/cpp",
+        "desc": "Solve C++ Practice problems online with the Practice C++ path on CodeChef. Answer MCQs exercises and write code for over 200 C++ coding challenges."
+    },
+    {
+        "name": "Aicte National Portal - National Internship Portal - Learning by doing. 1 Crore Internships by 2025",
+        "url": "https://internship.aicte-india.org/login_new.php",
+        "desc": "The most crucial element of internships is that they integrate classroom knowledge and theory with practical application and skills developed in professional or community settings.Organisations are getting familiar, that work these days is something other than an approach to win your bread. It is a dedication, an awareness of others’ expectations, and a proprietorship. In order to know how the applicant might ‘perform’ in various circumstances, they enlist assistants and offer PPOs (Pre Placement Offer) to the chosen few who have fulfilled every one of their necessities.For getting a quicker and easier way out of such situations, many companies and students have found AICTE to be of great help. Through its internship portal, AICTE has provided them with the perfect opportunity to emerge as a winner in these trying times. The website provides the perfect platform for students to put forth their skills & desires and for companies to place the intern demand. It takes just 15 seconds to create an opportunity, auto-match, and an auto-post to google, bing, glassdoor, Linkedin, and similar platforms. The selected intern’s profile and availability are validated by their respective colleges before they join or acknowledge the offer. Shortlisting the right resume, with respect to skills, experiences, and location just takes place within seconds. Nothing but authentic and verified companies can appear on the portal.Additionally, there are multiple modes of communication to connect with interns. Both claiming to be satisfied in terms of time management, quality, security against frauds, and genuineness.All you need to do was to register at this portal internship.aicte-india.org Fill in all the details, send in your application or demand, and just sit back & see your vision take a hike."
+    },
+    {
+        "name": "GitHub · Change is constant. GitHub keeps you ahead.",
+        "url": "https://github.com/",
+        "desc": "Join the world’s most widely adopted, AI-powered developer platform where millions of developers, businesses, and the largest open source community build software that advances humanity."
+    },
+    {
+        "name": "Learn to Code - for Free | Codecademy",
+        "url": "https://www.codecademy.com/",
+        "desc": "Learn the technical skills to get the job you want. Join over 50 million people choosing Codecademy to start a new career (or advance in their current one)."
+    },
+    {
+        "name": "www.blackbox.ai",
+        "url": "https://www.blackbox.ai/",
+        "desc": "Application error: a client-side exception has occurred (see the browser console for more information)."
+    },
+    {
+        "name": "Best Free Online Courses & Certificates for In-Demand Skills",
+        "url": "https://www.simplilearn.com/skillup-free-online-courses#AI-&-Machine-Learning",
+        "desc": "Discover free online courses with certificates. Access top free certificate courses in AI, Prompt Engineering, Data Science, IT, Marketing, and more to boost your skills today."
+    },
+    {
+        "name": "JavaScript Playground - Free Online JS Editor | PlayCode",
+        "url": "https://playcode.io/",
+        "desc": "Free JavaScript playground with an AI assistant that turns your prompt into working code. Build apps fast with npm packages, live preview, and multi-file projects. No setup, no installs. Trusted by 1.1M+ developers."
+    },
+    {
+        "name": "ProjectPro - Solved Big Data and Data Science Projects",
+        "url": "https://www.projectpro.io/",
+        "desc": "Get just in time learning with solved end-to-end big data, data science, and machine learning projects to upskill and achieve your learning goals faster."
+    },
+    {
+        "name": "Learn CSS, HTML and JavaScript by Playing Coding Games",
+        "url": "https://codingfantasy.com/",
+        "desc": "NO MORE boring coding videos, courses and articles. Learn code in more fun, fast and effective way by playing coding games!"
+    },
+    {
+        "name": "Figma: The Collaborative Interface Design Tool",
+        "url": "https://www.figma.com/",
+        "desc": "Figma is the leading collaborative design platform for building meaningful products. Design, prototype, and build products faster—while gathering feedback all in one place."
+    },
+    {
+        "name": "freeCodeCamp.org",
+        "url": "https://www.freecodecamp.org/",
+        "desc": "Learn to Code — For Free"
+    },
+    {
+        "name": "Developer Roadmaps - roadmap.sh",
+        "url": "https://base44.com/",
+        "desc": "Community driven roadmaps, articles and guides for developers to grow in their career."
+    },
+    {
+        "name": "Developer Roadmaps - roadmap.sh",
+        "url": "https://roadmap.sh/",
+        "desc": "Community driven roadmaps, articles and guides for developers to grow in their career."
+    },
+    {
+        "name": "Sign in - Napkin AI",
+        "url": "https://app.napkin.ai/",
+        "desc": "Join Napkin.ai and start creating visuals for your ideas today. Napkin turns text content into engaging visuals for presentations, social media, docs and more."
+    },
+    {
+        "name": "Codewars - Achieve mastery through coding practice and developer mentorship",
+        "url": "https://www.codewars.com/",
+        "desc": "A coding practice website for all programming levels – Join a community of over 3 million developers and improve your coding skills in over 55 programming languages!"
+    },
+    {
+        "name": "AI history - Training",
+        "url": "https://learn.microsoft.com/en-us/training/modules/explore-ai-basics/2-ai-history",
+        "desc": "This content is a part of the AI basics module."
+    },
+    {
+        "name": "LeetCode - The World’s Leading Online Programming Learning Platform",
+        "url": "https://leetcode.com/",
+        "desc": "Level up your coding skills and quickly land a job. This is the best place to expand your knowledge and get prepared for your next interview."
+    },
+    {
+        "name": "Learn Cyber Security | TryHackMe Cyber Training",
+        "url": "https://tryhackme.com/",
+        "desc": "TryHackMe is a free online platform to learn cyber security through hands-on labs and exercises, accessible entirely in your browser—perfect for all skill levels."
+    },
+    {
+        "name": "Learn Python - Free Interactive Python Tutorial",
+        "url": "https://www.learnpython.org/",
+        "desc": "learnpython.org is a free interactive Python tutorial for people who want to learn Python, fast."
+    },
+    {
+        "name": "Learn to Code for Free with Coddy.Tech - Code Makes Perfect",
+        "url": "https://coddy.tech/",
+        "desc": "Learn code in a fun, effective way with Coddy.Tech – enjoy mastering diverse programming languages daily and build skills with ease, all online!"
+    },
+    {
+        "name": "Download Linux",
+        "url": "https://www.linux.org/pages/download/",
+        "desc": "Links to popular distribution download pages"
+    },
+    {
+        "name": "Google Scholar",
+        "url": "https://scholar.google.com/",
+        "desc": "Google Scholar provides a simple way to broadly search for scholarly literature. Search across a wide variety of disciplines and sources: articles, theses, books, abstracts and court opinions."
+    },
+    {
+        "name": "Arcade | Google Cloud Skills Boost",
+        "url": "https://go.cloudskillsboost.google/arcade",
+        "desc": "Embedded Files"
+    },
+    {
+        "name": "Number puzzles - Puzzles for interviews and competitive examinations Page 2",
+        "url": "https://www.indiabix.com/puzzles/number-puzzles/2",
+        "desc": "Learn and practise Number puzzles for clearing your upcoming interviews, competitive examinations, and entrance tests - Page 2."
+    },
+    {
+        "name": "Spline Community - A new home for your creativity",
+        "url": "https://community.spline.design/",
+        "desc": "The platform to discover, remix, and showcase 3D creations #MadeInSpline. Publish Spline designs directly to the community. Create your profile today!"
+    },
+    {
+        "name": "ChatGPT",
+        "url": "https://chatgpt.com",
+        "desc": "ChatGPT helps you get answers, find inspiration, and be more productive."
+    },
+    {
+        "name": "Latent Box",
+        "url": "https://latentbox.com/en",
+        "desc": "A collection of awesome-lists for AI, creativity and art by Latent Cat."
+    },
+    {
+        "name": "React Bits",
+        "url": "https://reactbits.dev/get-started/index",
+        "desc": "An open source collection of high quality, animated, interactive & fully customizable React components for building stunning, memorable user interfaces."
+    },
+    {
+        "name": "Color Palette Pro — A Synthesizer for Color Palettes",
+        "url": "https://colorpalette.pro/",
+        "desc": "Generate customizable color palettes in advanced color spaces that can be easily shared, downloaded, or exported."
+    },
+    {
+        "name": "Lovable - Build Apps & Websites with AI, Fast | No Code App Builder",
+        "url": "https://lovable.dev/",
+        "desc": "Lovable is an AI app and website builder that turns ideas into production-ready software without coding. Launch faster with AI."
+    },
+    {
+        "name": "Anime.js | JavaScript Animation Engine",
+        "url": "https://animejs.com/",
+        "desc": "A fast and versatile JavaScript animation library"
+    },
+    {
+        "name": "W3Schools",
+        "url": "https://w3schools.com/",
+        "desc": "W3Schools offers free online tutorials, references and exercises in all the major languages of the web. Covering popular subjects like HTML, CSS, JavaScript, Python, SQL, Java, and many, many more."
+    },
+    {
+        "name": "Google Gemini",
+        "url": "https://gemini.google.com/",
+        "desc": "Meet Gemini, Google’s AI assistant. Get help with writing, planning, brainstorming, and more. Experience the power of generative AI."
+    },
+    {
+        "name": "Spaces - W3schools",
+        "url": "https://spaces.w3schools.com/",
+        "desc": "Spaces is a personal place where you can create your own web pages; save your code and share it with others."
+    },
+    {
+        "name": "GeeksforGeeks",
+        "url": "https://www.geeksforgeeks.org/",
+        "desc": "Your All-in-One Learning Portal. It contains well written, well thought and well explained computer science and programming articles, quizzes and practice/competitive programming/company interview Questions."
+    },
+    {
+        "name": "Google",
+        "url": "https://google.com",
+        "desc": "World's most popular search engine."
+    }
+];
+        // ------------------------------------
+
+        // Load from local storage if exists (for your personal editing session)
+        const localData = JSON.parse(localStorage.getItem('myPublicHub'));
+        if (localData && localData.length > 0) resources = localData;
+
+        function getFavicon(url) {
+            try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=128`; }
+            catch(e) { return ''; }
+        }
+
+        function render() {
+            grid.innerHTML = '';
+            resources.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card-bg p-6 rounded-3xl flex flex-col items-center text-center relative group animate-card';
+                card.style.animationDelay = `${index * 0.05}s`;
+                card.setAttribute('data-id', index);
+                
+                card.innerHTML = `
+                    <button onclick="deleteItem(${index})" class="absolute top-4 right-4 text-slate-700 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i class="fas fa-trash-alt text-xs"></i></button>
+                    <div class="w-16 h-16 bg-slate-800/50 rounded-2xl flex items-center justify-center mb-4 ring-1 ring-slate-700 overflow-hidden">
+                        <img src="${getFavicon(item.url)}" class="w-10 h-10 object-contain" onerror="this.src='https://ui-avatars.com/api/?name=${item.name}'">
+                    </div>
+                    <h3 class="font-bold text-sm mb-1">${item.name}</h3>
+                    <p class="text-[10px] text-slate-500 mb-5 line-clamp-2">${item.desc || 'Resource'}</p>
+                    <a href="${item.url}" target="_blank" class="w-full bg-blue-600/10 text-blue-400 hover:bg-blue-600 hover:text-white py-2 rounded-xl text-[10px] font-bold transition">LAUNCH</a>
+                `;
+                grid.appendChild(card);
+            });
+            localStorage.setItem('myPublicHub', JSON.stringify(resources));
+        }
+
+        async function fetchMetadata() {
+            const url = document.getElementById('urlInput').value;
+            if(!url) return;
+            const btn = document.getElementById('magicBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            try {
+                const res = await fetch(`https://api.microlink.io?url=${encodeURIComponent(url)}`);
+                const json = await res.json();
+                if(json.status === 'success') {
+                    document.getElementById('nameInput').value = json.data.title || '';
+                    document.getElementById('descInput').value = json.data.description || '';
+                }
+            } finally { btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i>'; }
+        }
+
+        function addNewLink() {
+            const name = document.getElementById('nameInput').value;
+            const url = document.getElementById('urlInput').value;
+            const desc = document.getElementById('descInput').value;
+            if(name && url) {
+                resources.unshift({ name, url, desc });
+                render();
+                closeModal();
+            }
+        }
+
+        // --- NEW: EXPORT FUNCTION ---
+        function exportData() {
+            const dataString = JSON.stringify(resources, null, 4);
+            const codeToPaste = `let resources = ${dataString};`;
+            
+            navigator.clipboard.writeText(codeToPaste).then(() => {
+                alert("Data copied! Now go to your W3Schools index.html, find 'let resources = [...]' and paste this over it to save for your friends.");
+            });
+        }
+
+        function deleteItem(i) { resources.splice(i, 1); render(); }
+        function openModal() { document.getElementById('modal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+        
+        new Sortable(grid, { animation: 300, onEnd: () => {
+            const updated = [];
+            grid.querySelectorAll('.card-bg').forEach(el => updated.push(resources[el.getAttribute('data-id')]));
+            resources = updated;
+            render();
+        }});
+
+        render();
+    </script>
+</body>
+</html>
